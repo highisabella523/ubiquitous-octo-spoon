@@ -7,7 +7,13 @@
  */
 
 // ---------- دیتابیس ----------
+// این اپ فقط MySQL (یا SQLite محلی) را پشتیبانی می‌کند، نه Postgres.
+// اولویت: DB_URL → MYSQL_URL (پلاگین MySQL در Railway) → DATABASE_URL → متغیرهای جدا.
 $__dbUrl = getenv('DB_URL');
+if ($__dbUrl === false || $__dbUrl === '') $__dbUrl = getenv('MYSQL_URL');
+if ($__dbUrl === false || $__dbUrl === '') $__dbUrl = getenv('DATABASE_URL');
+// اگر URL مربوط به Postgres باشد نادیده گرفته می‌شود (PDO این اپ mysql است).
+if ($__dbUrl !== false && $__dbUrl !== '' && strpos($__dbUrl, 'mysql') !== 0) $__dbUrl = '';
 if ($__dbUrl !== false && $__dbUrl !== '') {
     $__u = parse_url($__dbUrl);
     define('DB_HOST', $__u['host'] ?? 'localhost');
@@ -16,11 +22,11 @@ if ($__dbUrl !== false && $__dbUrl !== '') {
     define('DB_USER', urldecode($__u['user'] ?? ''));
     define('DB_PASS', urldecode($__u['pass'] ?? ''));
 } else {
-    define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
-    define('DB_PORT', getenv('DB_PORT') ?: '3306');
-    define('DB_NAME', getenv('DB_NAME') ?: 'main');
-    define('DB_USER', getenv('DB_USER') ?: '');
-    define('DB_PASS', getenv('DB_PASS') ?: '');
+    define('DB_HOST', getenv('MYSQLHOST') ?: (getenv('DB_HOST') ?: 'localhost'));
+    define('DB_PORT', getenv('MYSQLPORT') ?: (getenv('DB_PORT') ?: '3306'));
+    define('DB_NAME', getenv('MYSQLDATABASE') ?: (getenv('DB_NAME') ?: 'main'));
+    define('DB_USER', getenv('MYSQLUSER') ?: (getenv('DB_USER') ?: ''));
+    define('DB_PASS', getenv('MYSQLPASSWORD') ?: (getenv('DB_PASS') ?: ''));
 }
 
 /*

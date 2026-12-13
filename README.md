@@ -10,8 +10,12 @@
 ## دیپلوی روی Railway
 1. این ریپو را به Railway وصل کنید (Deploy from GitHub repo).
 2. Railway خودش `npm install` و `npm start` را اجرا می‌کند؛ `postinstall` باینری PHP را دانلود می‌کند.
-3. متغیرهای محیطی را تنظیم کنید:
-   - `DB_URL` (مثلاً `mysql://user:pass@host:3306/dbname`) یا `DB_HOST`/`DB_PORT`/`DB_NAME`/`DB_USER`/`DB_PASS`
+3. در Railway یک پلاگین **MySQL** بسازید (Postgres کار نمی‌کند؛ این اپ PDO MySQL است) و همین سرویس را به آن وصل کنید. `config.php` خودش این متغیرها را می‌شناسد:
+   - `MYSQL_URL` یا `MYSQLHOST`/`MYSQLPORT`/`MYSQLDATABASE`/`MYSQLUSER`/`MYSQLPASSWORD` (که پلاگین Railway می‌دهد)
+   - یا اگر خودتان URL بدهید: `DB_URL` (مثلاً `mysql://user:pass@host:3306/dbname`)
+   - ترتیب اولویت: `DB_URL` → `MYSQL_URL` → `DATABASE_URL` (فقط اگر mysql باشد) → متغیرهای جدا
+4. بقیه‌ی متغیرها:
+   - `APP_KEY` — ۶۴ کاراکتر هگز تصادفی (`bin2hex(random_bytes(32))`)
    - `APP_KEY` — ۶۴ کاراکتر هگز تصادفی (`bin2hex(random_bytes(32))`)
    - `APP_ENV` = `production` (برای آزمون واقعی) یا `demo` (تست)
    - `ADMIN_2FA_HASH` (اختیاری، هش کد دسترسی ادمین)
