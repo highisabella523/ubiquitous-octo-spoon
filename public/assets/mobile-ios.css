@@ -1,0 +1,165 @@
+/* ============================================================================
+   لایه طراحی موبایل الهامگرفته از HIG / iOS
+   فقط در عرض ۷۶۰px و کمتر اعمال میشود. دسکتاپ کاملاً دستنخورده است.
+   ============================================================================ */
+@media (max-width: 760px) {
+  :root {
+    --ios-bg: #f2f2f7;
+    --ios-surface: #ffffff;
+    --ios-text: #1c1c1e;
+    --ios-muted: #6e6e73;
+    --ios-sep: rgba(60, 60, 67, .13);
+    --ios-accent: #1e3d59;
+    --ios-radius: 16px;
+  }
+
+  html, body {
+    background: var(--ios-bg) !important;
+    color: var(--ios-text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Vazirmatn", "Parastoo", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+  .site-head {
+    background: rgba(255, 255, 255, .82) !important;
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--ios-sep);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  /* نوار بلور لبه بالایی در موبایل به‌صورت مستطیل خاکستری زیر هدر دیده می‌شود؛ حذف شود */
+  .edge-blur { display: none !important; }
+  /* هماهنگی هدر موبایل با تم تاریک محیطی (متن روشن روی پس‌زمینه روشن محو نشود) */
+  :root[data-ambient="dark"] .site-head {
+    background: rgba(20, 27, 38, .88) !important;
+    border-bottom-color: rgba(255, 255, 255, .12);
+  }
+  :root[data-ambient="dark"] .brand-text b { color: #e8edf4; }
+  :root[data-ambient="dark"] .nav-toggle { color: #e8edf4; }
+  :root[data-ambient="dark"] .site-head .btn-ghost {
+    background: rgba(255, 255, 255, .10); color: #e8edf4;
+    border-color: rgba(255, 255, 255, .22);
+  }
+  /* هدر تک‌ردیفه: دکمه‌ها هرگز به خط دوم نمی‌افتند (مستطیل بلند هدر حذف شد) */
+  .head-inner { flex-wrap: nowrap !important; min-height: 52px; gap: 6px; padding: 4px 0; }
+  .head-brand-group { flex: 0 1 auto; min-width: 0; margin-inline-start: 0 !important; margin-inline-end: auto; }
+  .head-brand-group .nav-toggle { width: 40px; height: 40px; min-width: 40px; min-height: 40px; flex: 0 0 auto; }
+  .brand { gap: 8px; min-width: 0; margin-inline-end: 0; }
+  .brand-mark { width: 36px; height: 36px; border-radius: 10px; flex: 0 0 auto; }
+  .brand-text { min-width: 0; overflow: hidden; }
+  .brand-text b { font-size: 13.5px; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; color: var(--ios-text); }
+  .head-actions { flex: 0 0 auto; gap: 6px; margin-inline-start: 0; }
+  .site-head .btn { min-height: 34px; padding: 6px 13px; font-size: 12.5px; border-radius: 999px; white-space: nowrap; flex: 0 0 auto; }
+  .site-head .user-menu-btn { min-height: 38px; }
+  .brand-text small { display: none; }
+  .nav-toggle { color: var(--ios-accent); }
+  .hamburger i { height: 2px; background: currentColor; }
+
+  .page { padding-top: 16px; }
+  .page-head h1 { font-size: 26px; letter-spacing: -.4px; }
+  h1, h2, h3 { letter-spacing: -.3px; color: var(--ios-text); }
+  .lead { color: var(--ios-muted); font-size: 14.5px; }
+  .muted, .small { color: var(--ios-muted); }
+
+  .hero {
+    min-height: auto;
+    border-radius: 20px;
+    padding: 24px 18px;
+    background: linear-gradient(160deg, #1e3d59 0%, #162f45 60%, #102536 100%);
+  }
+  .hero h1 { font-size: clamp(25px, 7vw, 31px); line-height: 1.25; }
+  .hero h1 em { color: #d9b95c; }
+  .hero .lead { font-size: 14px; color: rgba(255, 255, 255, .78); }
+  .hero-meta { gap: 8px; font-size: 11px; }
+
+  .btn {
+    min-height: 44px; padding: 10px 16px;
+    border-radius: 12px; font-weight: 600; font-size: 14px;
+    transition: transform .12s ease, opacity .12s ease;
+  }
+  .btn:active { transform: scale(.97); opacity: .9; }
+  .btn-primary { background: var(--ios-accent); color: #fff; }
+  .btn-ghost {
+    background: #fff; color: var(--ios-accent);
+    border: 1px solid var(--ios-sep);
+  }
+  .btn-light, .btn-gold { border-radius: 12px; }
+
+  .card, .stage-tile, .feature, .qcard, .notice, .flash, .form-card, .filters {
+    background: var(--ios-surface);
+    border-radius: var(--ios-radius);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+    border: 1px solid var(--ios-sep);
+  }
+  .card { padding: 16px; }
+  .form-card { padding: 16px; }
+  .filters { padding: 12px; gap: 10px; }
+
+  label { font-size: 12.5px; font-weight: 600; color: var(--ios-muted); }
+  input, textarea, select {
+    background: #fff !important;
+    border: 1px solid var(--ios-sep) !important;
+    border-radius: 10px !important;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 16px !important;
+    color: var(--ios-text);
+  }
+  textarea { min-height: 88px; resize: vertical; }
+  ::placeholder { color: #a1a1a6; }
+
+  .table-card { border-radius: var(--ios-radius); overflow: hidden; }
+  .table th, .table td { padding: 10px 12px; font-size: 12.5px; }
+
+  .site-foot {
+    background: transparent;
+    border-top: 1px solid var(--ios-sep);
+    border-radius: 0;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .foot-grid { gap: 12px; }
+
+  /* کشوی iOS-style */
+  .site-nav {
+    background: rgba(255, 255, 255, .94) !important;
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    backdrop-filter: saturate(180%) blur(24px);
+    border-radius: 0 20px 20px 0;
+    padding-inline-start: 12px;
+    padding-inline-end: 12px;
+  }
+  .site-nav .nav-item {
+    background: transparent;
+    border-radius: 10px;
+    min-height: 44px;
+    padding: 10px 12px;
+    color: var(--ios-text);
+    font-size: 15px;
+  }
+  .site-nav .nav-item.is-active { background: #e9eef4; color: var(--ios-accent); }
+  /* کشوی موبایل در تم تاریک: پس‌زمینه تیره هماهنگ با متن روشن */
+  :root[data-ambient="dark"] .site-nav { background: rgba(20, 27, 38, .96) !important; border-color: rgba(255, 255, 255, .12); }
+  :root[data-ambient="dark"] .site-nav .nav-item { color: #e8edf4; }
+  :root[data-ambient="dark"] .site-nav .nav-item.is-active { background: #24445e; color: #dceaf5; }
+  :root[data-ambient="dark"] .nav-close { color: #e8edf4; }
+  .nav-close {
+    color: var(--ios-accent);
+    border-radius: 10px;
+  }
+  .nav-backdrop {
+    background: rgba(0, 0, 0, .35);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+
+  /* لودر و حالتهای خالی */
+  .loader-box { gap: 14px; }
+  .loader-mark { font-size: 14px; letter-spacing: -.2px; }
+  .empty { padding: 24px; text-align: center; color: var(--ios-muted); }
+  .flash { border-radius: 12px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn:active { transform: none; }
+  }
+}

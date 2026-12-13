@@ -1,0 +1,40 @@
+# ============================================================
+#  سختسازی امنیتی
+# ============================================================
+Options -Indexes
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "\.(sql|md|zip|bak|old|log|ini|phar|inc|swp|txt|orig|save|rej)$">
+    Require all denied
+</FilesMatch>
+
+RewriteEngine On
+
+# مسدود کردن پوشههای其内部 و ابزارها
+RewriteRule ^(_private/|downloads/|_router\.php$|tools/|uploads/.*\.php) - [F,L]
+
+# جلوگیری از دسترسی مستقیم به فایل ورودی(مسیر مخفی تنها)
+RewriteCond %{THE_REQUEST} /admin\.php[\?\s] [NC]
+RewriteRule ^ - [F,L]
+
+# مسیر مخفی پنل的管理یت
+RewriteRule ^www-admin-non-otp-log(/.*)?$ admin.php [QSA,L]
+
+# مسیرهای عمومی/هنرجو
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(user|rules|register|login|otp|logout|leaderboard|verify)(/.*)?$ index.php [QSA,L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L]
+
+# هدرهای امنیتی (در صورتی که ماژول headers موجود باشد)
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "same-origin"
+</IfModule>

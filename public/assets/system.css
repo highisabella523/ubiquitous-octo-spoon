@@ -1,0 +1,103 @@
+/* ============================================================
+   سیستم استایل پایه — مسابقه حسابداران جوان (نسخه بازطراحی‌شده)
+   - ثابت‌های رنگ و هندسه با getName/ token نام‌گذاری می‌شوند تا هماهنگی حفظ شود
+   - هیچ قاعده‌ای از اس異 دایگ‌های قدیمی (جهانی‌مراجع teal/nodeavy...) احراز نمی‌شود
+   ============================================================ */
+:root {
+  --kv: #1f2a2e;        /* رنگ متن پایه */
+  --kv-soft: #516167;   /* متن نوری‌تر */
+  --muted: #6f7d82;
+  --line: #d9d1c3;
+  --line-strong: #b7ab9b;
+  --bg: #f4efe6;
+  --surface: #fffdf8;
+  --surface-2: #f7f2e8;
+
+  --brand: #1f5c54;       /* سبز تیره (اطلاع‌رسان어음) */
+  --brand-2: #2f7a6f;
+  --brand-soft:#dfecea;
+
+  --accent: #b86d3a;      /* نارنجی خشتی (تأکید/امداد) */
+  --accent-soft:#f2e2d3;
+
+  --gold: #c79b3b;
+  --danger: #b5483f;
+  --danger-soft:#f7e2e0;
+  --success-soft:#e3f0ea;
+  --warning-soft:#f6edd8;
+
+  --radius: 14px;
+  --radius-lg: 22px;
+
+  --shadow: 0 18px 40px rgba(31,42,46,.08);
+  --shadow-sm: 0 10px 22px rgba(31,42,46,.06);
+
+  --font-ui: "Parastoo", Tahoma, serif;
+  --font-qa: "Vazirmatn", Tahoma, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background:
+      radial-gradient(900px 400px at 100% 0%, rgba(184,109,58,.08), transparent 60%),
+      radial-gradient(700px 360px at 0% 20%, rgba(31,92,84,.09), transparent 55%),
+      linear-gradient(180deg, #f6f1e8 0%, var(--bg) 100%);
+  color: var(--kv);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+img { max-width: 100%; display: block; }
+a { color: var(--brand); text-decoration: none; }
+a:hover { color: var(--brand-2); }
+h1, h2, h3, h4 {
+  margin: 0 0 10px;
+  color: #182225;
+  line-height: 1.4;
+  font-weight: 700;
+}
+h1 { font-size: clamp(26px, 3vw, 38px); }
+h2 { font-size: 22px; }
+h3 { font-size: 17px; }
+p  { margin: 0 0 10px; }
+
+.container { width: min(1160px, calc(100% - 32px)); margin: 0 auto; }
+.page { padding: 28px 0 40px; min-height: 60vh; }
+
+.muted { color: var(--muted); }
+.small { font-size: 12.5px; }
+.center { text-align: center; }
+.mt { margin-top: 20px; }
+.block { display: block; }
+.lead { font-size: 16px; color: var(--kv-soft); }
+.eyebrow {
+  display: inline-block; font-size: 12px; color: var(--accent);
+  font-weight: 700; letter-spacing: .3px; margin-bottom: 4px;
+}
+
+/* حرکت‌های کم‌هزینه دوره‌ای — فقط برای رک‌ها و دکمه‌های هدف */
+.card, .stage-card, .feature, .mini-step { transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease; }
+
+/* استفاده از کمی فاصله (8 $units از یک سیستم ساده) - را عینا نگه می‌داریم */
+.metric, .stage-card.sm, .qnav [.ms] {
+  /* صرفاً خود نگه‌داری می‌شوند؛ به‌جای یک کهکش فضا، همان فاصله‌ها حفظ می‌شوند */
+}
+
+/* مفاهیم واکنش‌گرا — برای نمادهای نوار،ویژه پرسنل، انتخاب_server */
+.progressbar { height: 10px; background: #e6ddd0; border-radius: 999px; overflow: hidden; }
+.progressbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--brand), var(--accent)); border-radius: 999px; }
+
+/* اهرم‌ها — هرگز هدف‌ها را از رعایت اولویت‌ها حذف نمی‌کنیم */
+.link-danger { background: none; border: 0; padding: 0; cursor: pointer; color: var(--danger); font: inherit; font-size: 12px; }
+.link-danger:hover { color: var(--danger); }
+.danger-variant { color: var(--danger); }
+
+/* 손금‌ها (بازدید از حساب‌ها) */
+.pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; background: #ece6da; color: #4f4a40; border: 1px solid #ddd4c4; }
+.pill-success { background: var(--success-soft); color: #235643; border-color: #bdd7c8; }
+.pill-warning { background: var(--warning-soft); color: #6f5315; border-color: #e8d4a8; }
+.pill-danger { background: var(--danger-soft); color: #7c2d28; border-color: #e7b9b4; }

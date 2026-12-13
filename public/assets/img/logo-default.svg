@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="نشان مسابقه ملی حسابداران جوان">
+  <!-- کاشی پس‌زمینه: آبی نفتی رسمی -->
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="#1e3d59"/>
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#0e2740" stroke-width="1.5" opacity=".6"/>
+
+  <!-- خط‌کشی دفتر: ردیف‌های ظریف -->
+  <g stroke="#9ec3e2" stroke-width="1.4" stroke-linecap="round" opacity=".35">
+    <line x1="18" y1="14.5" x2="46" y2="14.5"/>
+    <line x1="18" y1="49.5" x2="46" y2="49.5"/>
+  </g>
+
+  <!-- حساب T (گل برنجی) -->
+  <g fill="none" stroke="#d9b95c" stroke-width="3.2" stroke-linecap="round">
+    <line x1="14" y1="21" x2="50" y2="21"/>
+    <line x1="32" y1="21" x2="32" y2="44"/>
+  </g>
+
+  <!-- ستون بدهکار: ردیف‌های ثبت -->
+  <g stroke="#f4f2ea" stroke-width="2.4" stroke-linecap="round">
+    <line x1="19" y1="29" x2="27" y2="29"/>
+    <line x1="19" y1="35" x2="24" y2="35"/>
+  </g>
+
+  <!-- ستون بستانکار: ردیف‌های ثبت -->
+  <g stroke="#f4f2ea" stroke-width="2.4" stroke-linecap="round">
+    <line x1="37" y1="29" x2="45" y2="29"/>
+    <line x1="37" y1="35" x2="42" y2="35"/>
+  </g>
+
+  <!-- مهر/سکه تراز در پایه ستون -->
+  <circle cx="32" cy="44" r="5" fill="#d9b95c"/>
+  <circle cx="32" cy="44" r="2.2" fill="#1e3d59"/>
+</svg>

@@ -1,0 +1,44 @@
+/* ============================================================================
+   پوسته تکمیلی — هماهنگ با style.css (سیستم توکن MD3)
+   فقط اصلاحات دقیق و مکمل؛ توکن‌های اصلی در style.css تعریف شده‌اند
+   ============================================================================ */
+
+/* صفحه گواهی: زمینه کاغذی ملایم برای احساس «سند رسمی» */
+.page-certificate .page {
+  background:
+    linear-gradient(var(--md-sys-color-surface), var(--md-sys-color-surface-dim));
+}
+
+/* برچسب خانه‌های کارت کلید: مطلق زیر هر خانه */
+.kc-check .slot-tag, .kc-slots .slot-tag {
+  position: absolute; left: 0; right: 0; bottom: -19px;
+  width: 100%; text-align: center; white-space: nowrap;
+}
+.slot-row.big .slot-check { width: 54px; height: 64px; }
+
+/* برچسب خانه بالای input کارت کلید (برخلاف slot نمایشی) */
+.slot-input::before {
+  content: ""; position: absolute; top: -16px; left: 0; right: 0;
+  text-align: center; font-size: 9.5px; color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ریز تنظیم‌های چیدمان */
+.table th, .table td { vertical-align: middle; }
+.review-opt .opt-letter { flex-shrink: 0; }
+.hero-meta span { line-height: 1.6; }
+.admin-content .dash-head { margin-top: 0; }
+.asset-preview img { flex-shrink: 0; }
+
+/* فاصله‌بندی مکانی (space scale) */
+:root {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px;
+}
+
+/* هدف لمسی کافی در موبایل */
+.nav-item, .btn, .anav { min-height: 40px; }
+
+@media (max-width: 720px) {
+  .actions .btn { flex: 1 1 auto; }
+  .stage-facts { gap: 6px; }
+}

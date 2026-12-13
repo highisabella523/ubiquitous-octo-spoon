@@ -1,0 +1,412 @@
+/* ============================================================================
+   لایه ارتقای تجربه کاربری
+   - طراحی واکنشگرا (container queries / fluid type / touch targets / dvh)
+   - Material 3 tokens و اشکال
+   - محو تدریجی لبه (progressive blur) با ۶ لایه
+   - تم محیطی وابسته به طلوع/غروب (متغیرهای سمانتیک)
+   - بسترهای WebGL (Vanta / three.js)
+   ============================================================================ */
+
+/* ---------- اشکال MD3 ---------- */
+:root {
+  --md-sys-shape-corner-xs: 4px;
+  --md-sys-shape-corner-s: 8px;
+  --md-sys-shape-corner-m: 12px;
+  --md-sys-shape-corner-l: 16px;
+  --md-sys-shape-corner-xl: 28px;
+  --md-sys-shape-corner-full: 999px;
+
+  --md-sys-motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-sys-motion-ease-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+
+/* ---------- تم محیطی: مقادیر پیشفرض (روشن) ---------- */
+:root {
+  --amb-page: #f4f2ea;
+  --amb-surface: #ffffff;
+  --amb-surface-high: #f2f1ea;
+  --amb-surface-dim: #e6e3d9;
+  --amb-text: #1c2430;
+  --amb-text-muted: #566171;
+  --amb-border: #d7d3c5;
+  --amb-primary: #1e3d59;
+  --amb-primary-container: #e3eaf2;
+  --amb-on-primary: #ffffff;
+  --amb-accent: #b86d3a;
+  --amb-shadow: 0 18px 40px rgba(28, 36, 48, .10);
+}
+
+/* فازها (برای حالت بدون JS / کاهش حرکت) */
+:root[data-theme-phase="dawn"],
+:root[data-manual-theme="light"] {
+  color-scheme: light;
+  --md-sys-color-surface: #f9f4ec;
+  --md-sys-color-surface-dim: #ece4d7;
+  --md-sys-color-surface-container-lowest: #fffdf9;
+  --md-sys-color-surface-container-low: #fbf6ef;
+  --md-sys-color-surface-container: #fffdf9;
+  --md-sys-color-surface-container-high: #f3ece1;
+  --md-sys-color-on-surface: #292722;
+  --md-sys-color-on-surface-variant: #6d665b;
+  --md-sys-color-outline: #ddd2c0;
+  --md-sys-color-outline-variant: #ece3d5;
+  --md-sys-color-primary: #38536b;
+  --md-sys-color-primary-container: #e6edf4;
+  --md-sys-color-tertiary: #4c6f5d;
+}
+:root[data-theme-phase="golden"] {
+  color-scheme: light;
+  --md-sys-color-surface: #faf2e4;
+  --md-sys-color-surface-dim: #eadcc4;
+  --md-sys-color-surface-container-lowest: #fffaf0;
+  --md-sys-color-surface-container-low: #fcf4e7;
+  --md-sys-color-surface-container: #fffaf0;
+  --md-sys-color-surface-container-high: #f2e7d5;
+  --md-sys-color-on-surface: #2e261c;
+  --md-sys-color-on-surface-variant: #6d5d48;
+  --md-sys-color-outline: #dfcdae;
+  --md-sys-color-outline-variant: #eee1cb;
+  --md-sys-color-primary: #6a4a22;
+  --md-sys-color-primary-container: #f6e7cf;
+  --md-sys-color-tertiary: #5a6b3a;
+}
+:root[data-theme-phase="dusk"],
+:root[data-theme-phase="night"],
+:root[data-manual-theme="dark"] {
+  color-scheme: dark;
+  --md-sys-color-primary: #9ec3e2;
+  --md-sys-color-on-primary: #102a3e;
+  --md-sys-color-primary-container: #24445e;
+  --md-sys-color-on-primary-container: #d7e8f5;
+  --md-sys-color-secondary: #d7c08a;
+  --md-sys-color-on-secondary: #2b2410;
+  --md-sys-color-secondary-container: #4a3f22;
+  --md-sys-color-on-secondary-container: #f0e2bd;
+  --md-sys-color-tertiary: #9fd0b9;
+  --md-sys-color-on-tertiary: #0d2c21;
+  --md-sys-color-tertiary-container: #214b3d;
+  --md-sys-color-on-tertiary-container: #d8f0e3;
+  --md-sys-color-error: #ffb4ab;
+  --md-sys-color-on-error: #690005;
+  --md-sys-color-error-container: #93000a;
+  --md-sys-color-on-error-container: #ffdad6;
+  --md-sys-color-surface: #101722;
+  --md-sys-color-surface-dim: #0b1018;
+  --md-sys-color-on-surface: #e8edf4;
+  --md-sys-color-on-surface-variant: #aab6c5;
+  --md-sys-color-surface-container-lowest: #0c121b;
+  --md-sys-color-surface-container-low: #141d29;
+  --md-sys-color-surface-container: #1a2431;
+  --md-sys-color-surface-container-high: #232f3e;
+  --md-sys-color-outline: #46556b;
+  --md-sys-color-outline-variant: #303e50;
+  --md-sys-color-inverse-surface: #23303f;
+  --md-sys-color-inverse-on-surface: #eef1f5;
+  --md-sys-color-inverse-primary: #2f5d86;
+}
+
+/* انتقال آرام فقط برای رنگهای محیطی، نه حالتهای تعاملی */
+html, body, .card, .stage-tile, .feature, .notice, .flash, .qcard, .site-head, .site-foot {
+  transition: none;
+}
+
+/* ---------- تم تیره: جایگزینی رنگهای سختکدشده قدیمی ---------- */
+:root[data-ambient="dark"] {
+  --amb-shadow: 0 18px 40px rgba(0, 0, 0, .35);
+}
+:root[data-ambient="dark"] .cta-band { background: #23303f; }
+:root[data-ambient="dark"] .hero,
+:root[data-ambient="dark"] .score-hero,
+:root[data-ambient="dark"] .admin-side { background: #23303f; color: #eef1f5; }
+:root[data-ambient="dark"] .lead,
+:root[data-ambient="dark"] .rich,
+:root[data-ambient="dark"] .stage-meta,
+:root[data-ambient="dark"] .checklist li,
+:root[data-ambient="dark"] .rule-list li {
+  color: var(--md-sys-color-on-surface-variant);
+}
+:root[data-ambient="dark"] .card,
+:root[data-ambient="dark"] .stage-tile,
+:root[data-ambient="dark"] .feature,
+:root[data-ambient="dark"] .mini-step { box-shadow: var(--amb-shadow); }
+:root[data-ambient="dark"] label { color: var(--md-sys-color-on-surface); }
+:root[data-ambient="dark"] .stage-facts,
+:root[data-ambient="dark"] .metric small,
+:root[data-ambient="dark"] .state-locked .stage-number,
+:root[data-ambient="dark"] .state-locked .stage-body h3 { color: var(--md-sys-color-on-surface-variant); }
+:root[data-ambient="dark"] .slot.is-empty,
+:root[data-ambient="dark"] .slot-tag,
+:root[data-ambient="dark"] .mini-slot.is-empty,
+:root[data-ambient="dark"] .review-note,
+:root[data-ambient="dark"] .qmeta span { color: var(--md-sys-color-on-surface-variant); }
+:root[data-ambient="dark"] .btn-primary:hover { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+:root[data-ambient="dark"] .keypad-ok:hover { background: var(--md-sys-color-primary); }
+:root[data-ambient="dark"] .btn-danger:hover { background: var(--md-sys-color-error); }
+:root[data-ambient="dark"] .pill { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface-variant); border-color: var(--md-sys-color-outline); }
+:root[data-ambient="dark"] .notice { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); }
+:root[data-ambient="dark"] .review-card.is-wrong { border-inline-start-color: var(--md-sys-color-error); }
+:root[data-ambient="dark"] .review-opt.is-picked-wrong { border-color: var(--md-sys-color-error); }
+:root[data-ambient="dark"] .progressbar { background: var(--md-sys-color-surface-container-high); }
+:root[data-ambient="dark"] input,
+:root[data-ambient="dark"] select,
+:root[data-ambient="dark"] textarea {
+  color: var(--md-sys-color-on-surface);
+  background: var(--md-sys-color-surface-container-low);
+  border-color: var(--md-sys-color-outline);
+}
+:root[data-ambient="dark"] ::placeholder { color: var(--md-sys-color-on-surface-variant); opacity: .75; }
+
+/* ---------- محو تدریجی لبه بالا (Progressive blur — ۶ لایه) ---------- */
+.edge-blur { height: 12vh; max-height: 110px; min-height: 72px; }
+.edge-blur > div, .edge-blur::before, .edge-blur::after { position: absolute; inset: 0; }
+.edge-blur::before {
+  content: ""; z-index: 1;
+  backdrop-filter: blur(.5px); -webkit-backdrop-filter: blur(.5px);
+  mask: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 12.5%, rgba(0,0,0,0) 25%);
+}
+.edge-blur > div:nth-of-type(1) {
+  z-index: 2; backdrop-filter: blur(1px); -webkit-backdrop-filter: blur(1px);
+  mask: linear-gradient(to bottom, rgba(0,0,0,0) 12.5%, rgba(0,0,0,1) 25%, rgba(0,0,0,1) 37.5%, rgba(0,0,0,0) 50%);
+}
+.edge-blur > div:nth-of-type(2) {
+  z-index: 3; backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+  mask: linear-gradient(to bottom, rgba(0,0,0,0) 25%, rgba(0,0,0,1) 37.5%, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 62.5%);
+}
+.edge-blur > div:nth-of-type(3) {
+  z-index: 4; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  mask: linear-gradient(to bottom, rgba(0,0,0,0) 37.5%, rgba(0,0,0,1) 50%, rgba(0,0,0,1) 62.5%, rgba(0,0,0,0) 75%);
+}
+.edge-blur > div:nth-of-type(4) {
+  z-index: 5; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  mask: linear-gradient(to bottom, rgba(0,0,0,0) 50%, rgba(0,0,0,1) 62.5%, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 87.5%);
+}
+.edge-blur > div:nth-of-type(5) {
+  z-index: 6; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  mask: linear-gradient(to bottom, rgba(0,0,0,0) 62.5%, rgba(0,0,0,1) 75%, rgba(0,0,0,1) 87.5%, rgba(0,0,0,0) 100%);
+}
+.edge-blur > div:nth-of-type(6) {
+  z-index: 7; backdrop-filter: blur(32px); -webkit-backdrop-filter: blur(32px);
+  mask: linear-gradient(to bottom, rgba(0,0,0,0) 75%, rgba(0,0,0,1) 100%);
+}
+.edge-blur::after {
+  content: ""; z-index: 8;
+  backdrop-filter: blur(64px); -webkit-backdrop-filter: blur(64px);
+  mask: linear-gradient(to bottom, rgba(0,0,0,0) 87.5%, rgba(0,0,0,1) 100%);
+}
+
+/* ---------- بسترهای WebGL ---------- */
+.vanta-hero {
+  position: absolute; inset: 0; z-index: 0;
+  opacity: .13; pointer-events: none; border-radius: inherit;
+}
+.page-home .hero { position: relative; isolation: isolate; overflow: hidden; }
+.page-home .hero > *:not(.vanta-hero) { position: relative; z-index: 1; }
+.three-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .35;
+}
+.page-certificate .page, .page-certificate .cert-sheet { position: relative; z-index: 1; }
+
+/* ---------- منوی کاربر: تم و خروج ---------- */
+.user-menu-sep { height: 1px; background: var(--md-sys-color-outline-variant); margin: 4px 0; }
+.user-menu-item, .user-menu-logout button {
+  display: flex; align-items: center; width: 100%; min-height: 40px;
+  padding: 8px 12px; border: 0; border-radius: var(--md-sys-shape-corner-s);
+  background: transparent; color: var(--md-sys-color-on-surface);
+  font: inherit; font-size: 13px; text-align: right; cursor: pointer;
+}
+.user-menu-item:hover, .user-menu-logout button:hover { background: var(--md-sys-color-surface-container-high); }
+.user-menu-logout button:hover { background: var(--md-sys-color-error-container); color: var(--md-sys-color-error); }
+.user-menu-pop .theme-toggle, .head-actions .theme-toggle {
+  position: static; inset: auto; min-width: 0; min-height: 40px;
+  padding: 8px 12px; box-shadow: none; border: 0; border-radius: var(--md-sys-shape-corner-s);
+  background: transparent; justify-content: flex-start; font-size: 13px;
+}
+.user-menu-pop .theme-toggle:hover, .head-actions .theme-toggle:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+/* ---------- صفحه لودینگ ---------- */
+#app-loader {
+  position: fixed; inset: 0; z-index: 9999;
+  display: grid; place-items: center;
+  background: var(--md-sys-color-surface);
+  transition: opacity .4s ease, visibility .4s ease;
+}
+html.loader-done #app-loader { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-box { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 24px; }
+.loader-mark { font-size: 15px; font-weight: 700; color: var(--md-sys-color-on-surface); }
+.loader-text { font-size: 12px; color: var(--md-sys-color-on-surface-variant); }
+.spinner { font-size: 28px; position: relative; display: inline-block; width: 1em; height: 1em; }
+.spinner .spinner-blade {
+  position: absolute; left: .4629em; bottom: 0;
+  width: .074em; height: .2777em; border-radius: .0555em;
+  background-color: transparent; transform-origin: center -.2222em;
+  animation: mjz-spinner-fade 1s infinite linear;
+}
+.spinner .spinner-blade:nth-child(1)  { animation-delay: 0s;     transform: rotate(0deg); }
+.spinner .spinner-blade:nth-child(2)  { animation-delay: .083s;  transform: rotate(30deg); }
+.spinner .spinner-blade:nth-child(3)  { animation-delay: .166s;  transform: rotate(60deg); }
+.spinner .spinner-blade:nth-child(4)  { animation-delay: .249s;  transform: rotate(90deg); }
+.spinner .spinner-blade:nth-child(5)  { animation-delay: .332s;  transform: rotate(120deg); }
+.spinner .spinner-blade:nth-child(6)  { animation-delay: .415s;  transform: rotate(150deg); }
+.spinner .spinner-blade:nth-child(7)  { animation-delay: .498s;  transform: rotate(180deg); }
+.spinner .spinner-blade:nth-child(8)  { animation-delay: .581s;  transform: rotate(210deg); }
+.spinner .spinner-blade:nth-child(9)  { animation-delay: .664s;  transform: rotate(240deg); }
+.spinner .spinner-blade:nth-child(10) { animation-delay: .747s;  transform: rotate(270deg); }
+.spinner .spinner-blade:nth-child(11) { animation-delay: .83s;   transform: rotate(300deg); }
+.spinner .spinner-blade:nth-child(12) { animation-delay: .913s;  transform: rotate(330deg); }
+@keyframes mjz-spinner-fade {
+  0% { background-color: var(--md-sys-color-on-surface-variant); }
+  100% { background-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .spinner .spinner-blade { animation: none; background-color: var(--md-sys-color-on-surface-variant); } }
+
+/* ---------- پیوندهای native موبایل ---------- */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+input, textarea, select { font-size: 16px; }
+button, a, [role="button"], .tappable {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.btn:active, .nav-item:active, .anav:active, .nav-toggle:active { transform: scale(.97); }
+.site-head { padding-top: env(safe-area-inset-top, 0px); }
+.site-foot { padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px)); }
+.hero { min-height: 100svh; }
+@media (hover: none) {
+  .btn:hover, .nav-item:hover, .anav:hover { transform: none; }
+}
+
+/* ---------- گروه برند: همبرگری در گوشه چپ، سپس لوگو ---------- */
+.head-brand-group {
+  display: flex; align-items: center; gap: 8px;
+  flex-direction: row-reverse; margin-inline-start: auto;
+}
+.brand { margin-inline-end: 0; }
+@media (min-width: 761px) {
+  .nav-toggle { display: none !important; }
+  .head-brand-group { order: 0; margin-inline-start: 0; margin-inline-end: auto; }
+  .head-actions { order: 0; }
+}
+
+/* ---------- منوی همبرگری واقعی (drawer) ---------- */
+.head-brand-group .nav-toggle {
+  width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+  padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  display: none; align-items: center; justify-content: center;
+}
+.hamburger {
+  display: inline-flex; width: 22px; height: 18px;
+  flex-direction: column; justify-content: space-between;
+}
+.hamburger i {
+  display: block; width: 100%; height: 2px; background: currentColor;
+  border-radius: 2px; transform-origin: center;
+  transition: transform .2s ease, opacity .2s ease;
+}
+.nav-toggle[aria-expanded="true"] .hamburger i:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] .hamburger i:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] .hamburger i:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+.nav-close {
+  display: none; width: 44px; height: 44px; min-height: 44px;
+  align-items: center; justify-content: center; font-size: 26px; line-height: 1;
+  border: 0; background: transparent; color: var(--md-sys-color-on-surface);
+  cursor: pointer; margin-inline-start: auto;
+}
+.nav-backdrop {
+  position: fixed; inset: 0; z-index: 70;
+  background: rgba(0, 0, 0, .45); opacity: 0;
+  transition: opacity .2s ease;
+}
+.nav-backdrop[hidden] { display: none; }
+.nav-backdrop.is-visible { opacity: 1; }
+body.nav-open { overflow: hidden; }
+
+@media (max-width: 760px) {
+  .head-brand-group .nav-toggle { display: inline-flex; }
+  .site-nav {
+    position: fixed; inset-block: 0; inset-inline-end: 0;
+    z-index: 80; display: flex; flex-direction: column;
+    width: min(84vw, 320px); height: 100dvh; padding: 12px 14px 24px;
+    background: #ffffff;
+    border-inline-start: 1px solid #e3e7ec;
+    box-shadow: var(--md-sys-elevation-3);
+    transform: translateX(-100%); transition: transform .25s ease;
+    overflow-y: auto; gap: 4px;
+  }
+  .site-nav.is-open { transform: none; }
+  .site-nav .nav-item {
+    width: 100%; min-height: 44px; border-radius: var(--md-sys-shape-corner-s);
+    background: transparent; color: #1c2430;
+  }
+  .site-nav .nav-item.is-active { background: #e3eaf2; color: #1e3d59; }
+  .nav-close { display: inline-flex; color: #1c2430; }
+}
+/* مستطیل تیره دور دکمه‌های هدر در دسکتاپ: پس‌زمینه‌ی کشو فقط مخصوص موبایل است */
+@media (max-width: 760px) {
+  :root[data-ambient="dark"] .site-nav { background: #141b26; border-color: #2d3a4d; }
+}
+@media (min-width: 761px) {
+  :root[data-ambient="dark"] .site-nav { background: transparent; border-color: transparent; }
+}
+:root[data-ambient="dark"] .site-nav .nav-item { color: #e8edf4; }
+:root[data-ambient="dark"] .site-nav .nav-item.is-active { background: #24445e; color: #dceaf5; }
+:root[data-ambient="dark"] .nav-close { color: #e8edf4; }
+
+/* ---------- کنترل تم ---------- */
+.theme-toggle {
+  position: fixed; inset-inline-start: 14px; inset-block-end: 14px; z-index: 60;
+  min-width: 44px; min-height: 44px; padding: 0 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: var(--md-sys-shape-corner-full);
+  border: 1px solid var(--md-sys-color-outline);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-2); cursor: pointer;
+  font: 600 12px/1 var(--md-sys-typescale-font, inherit);
+}
+.theme-toggle:focus-visible { outline: 3px solid var(--md-sys-color-primary); outline-offset: 2px; }
+
+/* ---------- طراحی واکنشگرا ---------- */
+.card, .stage-tile, .feature, .qcard, .mini-step {
+  container-type: inline-size;
+}
+@container (max-width: 320px) {
+  .stage-tile, .feature { padding: 14px; }
+  .qcard .options { grid-template-columns: 1fr; }
+}
+.page { min-height: 60vh; min-height: 60dvh; }
+body { font-size: clamp(14px, .35vw + 13px, 16px); }
+h2 { font-size: clamp(19px, .7vw + 17px, 23px); }
+h3 { font-size: clamp(16px, .4vw + 15px, 18px); }
+.lead { font-size: clamp(15px, .5vw + 13.5px, 17px); }
+
+@media (max-width: 720px) {
+  .nav-item, .btn, .anav, .user-menu-btn { min-height: 44px; }
+  .btn, .action-btn, .theme-toggle { min-width: 44px; }
+  .container { width: min(1160px, calc(100% - 24px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .edge-blur > div, .edge-blur::before, .edge-blur::after { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .vanta-hero, .three-bg { display: none; }
+}
+
+/* ---------- اصلاح رنگی تکمیلی (غیر مخرب) ----------
+   در تم تیره پسزمینهٔ .cta-band به #23303f تغییر میکند ولی رنگ پیشفرض آن از
+   on-primary (#102a3e) میماند که روی این پسزمینه خوانا نیست. عنوان و متن، رنگ
+   خود را دارند، ولی برای هر متن مستقیم احتمالی داخل نوار، رنگ روشن ثابت میشود. */
+:root[data-ambient="dark"] .cta-band { color: #eef1f5; }
