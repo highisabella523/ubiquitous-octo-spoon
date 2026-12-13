@@ -5,7 +5,6 @@
   "description": "Runs the quiz PHP app on a static PHP binary behind a Node proxy",
   "scripts": {
     "postinstall": "node fetch-php.js",
-    "prestart": "node import-schema.js",
     "start": "node server.js"
   }
 }
